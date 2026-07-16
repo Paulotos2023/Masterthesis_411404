@@ -1,0 +1,9 @@
+requests
+beautifulsoup4
+python-dotenv
+mistralai
+openai
+google-genai
+anthropic
+httpx
+playwright

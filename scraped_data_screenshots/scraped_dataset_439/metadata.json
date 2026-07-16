@@ -1,0 +1,17 @@
+{
+  "timestamp": "20260520_105728",
+  "folder_name": "scraped_dataset_439",
+  "scrape_method": "screenshot",
+  "url_parameters": {
+    "url": "https://timmteubner.de/survey_img/api.php?face_id=114&rating_id=487&context=3",
+    "face_id": 114,
+    "rating_id": 487,
+    "context_id": 3
+  },
+  "extracted_data": {
+    "rating": "4.87"
+  },
+  "files": {
+    "screenshot": "screenshot.png"
+  }
+}
