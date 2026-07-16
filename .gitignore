@@ -1,0 +1,29 @@
+# ── Secrets / lokale Konfiguration ─────────────────────────
+.env
+.env.local
+*.env
+!.env.example
+
+# ── Sensible Forschungsdaten (nicht ins Repo!) ─────────────
+# Müssen von der/dem Nutzer:in lokal ergänzt werden, siehe README.
+humandataset.csv
+demographic_data-1.csv
+
+# ── macOS / OS-Müll ────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# ── Python ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ── IDE ────────────────────────────────────────────────────
+.vscode/
+.idea/
