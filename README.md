@@ -14,6 +14,7 @@ Die drei Skripte werden **in dieser Reihenfolge** ausgeführt:
 | 1 | `url_generator.py` | Erzeugt Profil-URLs und speichert sie als JSON in `random_urls/` |
 | 2 | `scraper.py` | Öffnet jede URL mit Playwright, erstellt Screenshots → `scraped_data_screenshots/` |
 | 3 | `analyzer.py` | Schickt Screenshots an die LLM-API, speichert Bewertungen → `analyzer_results_screenshots/` |
+| 4 | `statistical_analysis.py` | Berechnet alle Statistiken der Arbeit aus den Ergebnis-CSVs → `results_statistics/` |
 
 > Hinweis: `random_urls/`, `scraped_data_screenshots/` (inkl. Screenshots) und
 > `analyzer_results_screenshots/` (Ergebnis-CSVs) sind bereits im Repo enthalten.
@@ -27,7 +28,8 @@ wurden zwei CSV-Dateien bewusst aus dem Repository **entfernt**. Wer den Code nu
 möchte, muss sie selbst im Projekt-Hauptverzeichnis ergänzen:
 
 - **`humandataset.csv`** — benötigte Spalten: `face_id`, `rating_id`, `context`,
-  `pkey`, `period`, `is_included`
+  `pkey`, `period`, `is_included`; für die statistische Auswertung zusätzlich
+  `response_trust` (menschlicher Trust-Score 1–7) und `attractiveness`
 - **`demographic_data-1.csv`** — benötigte Spalten: `pkey`, `p_age`, `p_sex`,
   `p_ethnicity`, `p_nationality`, `p_language`, `p_student`, `p_employmemt`
 
@@ -37,6 +39,8 @@ Ohne diese Dateien:
   werden die CSVs nicht gebraucht.
 - fallen die Prompt-Strategien **5 (Person-Shot)** und **6 (Person-Shot Session)** in
   `analyzer.py` zurück bzw. sind nicht verfügbar. Die Strategien 1–4 funktionieren ohne die CSVs.
+- läuft `statistical_analysis.py` **nicht**, da der Vergleich mit den menschlichen
+  Urteilen die `humandataset.csv` voraussetzt.
 
 ## Voraussetzungen
 
@@ -76,6 +80,9 @@ python3 scraper.py
 
 # Schritt 3: LLM-Analyse (ngrok muss verfügbar sein)
 python3 analyzer.py
+
+# Schritt 4: Statistische Auswertung (benötigt humandataset.csv im Hauptverzeichnis)
+python3 statistical_analysis.py
 ```
 
 ## Konfiguration
@@ -116,8 +123,28 @@ Modell, Temperatur und ggf. Prompt-Strategie. Der Dateiname folgt dem Schema
 Getestete Modelle: **ChatGPT-4o**, **Gemini Flash 2.0**, **Mistral Large**,
 **Claude Sonnet** — jeweils bei den Temperaturen 0.0, 1.0, 1.5 und default.
 
-Spalten der CSV-Dateien: `Dataset`, `Context_ID`, `Face_ID`, `Rating` (menschliches
-Original-Rating), `KI_Score` (vom LLM vergebene Vertrauenswürdigkeit 1–7).
+Spalten der CSV-Dateien: `Dataset`, `Context_ID`, `Face_ID`, `Rating` (im Profil
+angezeigte Sternebewertung, 3.50–5.00), `KI_Score` (vom LLM vergebene
+Vertrauenswürdigkeit 1–7).
+
+## Statistische Auswertung
+
+`statistical_analysis.py` berechnet alle in der Arbeit berichteten Statistiken
+aus den Ergebnis-CSVs und der `humandataset.csv`: die Hypothesentests H1–H5
+(u. a. Wilcoxon, TOST, Pitman-Morgan, Bootstrap, Spearman, Glass's Delta), die
+Zusatzanalysen zu Plattformkontext und Porträt-Attraktivität, das explorative
+Follow-up (Persona / Multi-Turn) sowie die Score-Stabilität zwischen den
+Temperaturläufen. Die Modell-Zeilen werden dabei über die Dataset-Nummer den
+Zeilen der `humandataset.csv` zugeordnet und pro Paar verifiziert.
+
+Ausgaben im Ordner `results_statistics/`:
+
+- **`thesis_tables.csv`** — die Tabellen aus Kapitel 4 der Arbeit plus
+  Zusatzanalysen, im Format der Arbeit gerundet (Semikolon-getrennt)
+- **`summary_all_runs.csv`** — alle Kennzahlen pro Lauf in voller Präzision,
+  inklusive Robustheitschecks (Shapiro-Wilk, Vorzeichentest, t-Test, Levene, F-Test)
+
+Der Bootstrap ist mit festem Seed (411404) reproduzierbar.
 
 ## Projektstruktur
 
@@ -126,9 +153,11 @@ Original-Rating), `KI_Score` (vom LLM vergebene Vertrauenswürdigkeit 1–7).
 ├── url_generator.py              # Schritt 1: URL-Generierung
 ├── scraper.py                    # Schritt 2: Screenshot-Scraping (Playwright)
 ├── analyzer.py                   # Schritt 3: LLM-Analyse
+├── statistical_analysis.py       # Schritt 4: Statistische Auswertung
 ├── requirements.txt
 ├── .env.example                  # Vorlage für API-Keys
 ├── random_urls/                  # generierte URL-JSONs
 ├── scraped_data_screenshots/     # Screenshots + metadata.json pro Profil
-└── analyzer_results_screenshots/ # Ergebnis-CSVs pro Modell/Temperatur
+├── analyzer_results_screenshots/ # Ergebnis-CSVs pro Modell/Temperatur
+└── results_statistics/           # thesis_tables.csv + summary_all_runs.csv
 ```
